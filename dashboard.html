@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ridit Flow</title>
+<style>
+:root{
+  /* palette: warm cream #F4EDE1, deep forest teal #1E4D47, soft lavender #C8B8E6, near-black #17181A */
+  --cream:#F4EDE1; --teal:#1E4D47; --lav:#C8B8E6; --ink:#17181A;
+  --bg:#F4EDE1; --panel:#FAF6EE; --panel2:#EDE4D5; --line:#E2D8C7; --text:#17181A; --muted:rgba(23,24,26,.62); --faint:rgba(23,24,26,.4);
+  --accent:#1E4D47; --accent2:#C8B8E6; --accent3:#C8B8E6; --ok:#1E4D47; --danger:#17181A; --onacc:#F4EDE1;
+  --shadow:0 1px 2px rgba(23,24,26,.04),0 8px 24px rgba(30,77,71,.07);
+  --grad:#1E4D47;
+  --soft:rgba(200,184,230,.38); --tagc:#1E4D47; --ring:rgba(30,77,71,.18);
+}
+:root.dark{
+  --bg:#17181A; --panel:#1E2022; --panel2:#25282A; --line:#2E3133; --text:#F4EDE1; --muted:rgba(244,237,225,.62); --faint:rgba(244,237,225,.38);
+  --accent:#C8B8E6; --ok:#C8B8E6; --danger:#C8B8E6; --onacc:#17181A;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  --grad:#1E4D47;
+  --soft:rgba(200,184,230,.14); --tagc:#C8B8E6; --ring:rgba(200,184,230,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);
+  font-size:14px;-webkit-font-smoothing:antialiased;display:flex;overflow:hidden;user-select:none;transition:background .25s,color .25s}
+::selection{background:rgba(200,184,230,.55)}
+/* sidebar */
+aside{width:228px;flex:none;padding:22px 14px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px}
+.logo{width:34px;height:34px;border-radius:11px;background:#17181A;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 18px rgba(30,77,71,.3)}
+.logo i{display:block;width:2px;background:#F4EDE1;border-radius:2px}
+.brand b{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:16px;font-weight:650;letter-spacing:-.2px}
+.brand small{display:block;color:var(--faint);font-size:11px;font-weight:500}
+.nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--muted);cursor:pointer;font-weight:550;transition:.15s}
+.nav svg{width:18px;height:18px;flex:none}
+.nav:hover{background:var(--panel2);color:var(--text)}
+.nav.on{background:var(--soft);color:var(--text)}
+.nav.on svg{color:var(--accent)}
+.side-foot{margin-top:auto;padding:14px 12px;border-radius:14px;background:var(--panel2);font-size:12px;color:var(--muted);line-height:1.55}
+.side-foot b{color:var(--text);font-weight:600}
+kbd{font-family:inherit;font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--text)}
+/* main */
+main{flex:1;overflow-y:auto;padding:30px 38px 40px}
+main::-webkit-scrollbar{width:10px}main::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:3px solid var(--bg)}
+.page{display:none;max-width:1000px;margin:0 auto;animation:in .3s ease}
+.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:26px;font-weight:650;letter-spacing:-.5px}
+.sub{color:var(--muted);margin-top:4px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:20px}
+.grid{display:grid;gap:16px}
+.g-hero{grid-template-columns:1.35fr 1fr 1fr 1fr}
+.hero{background:var(--grad);color:#F4EDE1;border:none;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(200,184,230,.18)}
+.label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.hero .label{color:#C8B8E6}
+.big{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:38px;font-weight:700;letter-spacing:-1px;margin-top:10px;line-height:1}
+.hero .big{font-size:46px}
+.unit{font-size:13px;color:var(--muted);margin-top:6px}
+.hero .unit{color:rgba(244,237,225,.85)}
+.g-mini{grid-template-columns:repeat(4,1fr);margin-top:16px}
+.mini{display:flex;align-items:center;gap:12px;padding:16px}
+.ico{width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--accent);flex:none}
+.ico svg{width:18px;height:18px}
+.mini b{font-size:19px;font-weight:700;display:block}
+.mini span{font-size:12px;color:var(--muted)}
+.g-two{grid-template-columns:1.5fr 1fr;margin-top:16px;align-items:start}
+.ctitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.ctitle h3{font-size:15px;font-weight:650}
+.link{color:var(--accent);font-weight:600;font-size:13px;cursor:pointer}
+.chart{display:flex;align-items:flex-end;gap:8px;height:170px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bar div{width:100%;max-width:26px;border-radius:8px 8px 4px 4px;background:var(--panel2);min-height:4px;position:relative;transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.bar.has div{background:linear-gradient(180deg,#C8B8E6,#1E4D47)}
+.bar.today div{box-shadow:0 0 0 3px var(--ring)}
+.bar span{height:13px;line-height:13px;font-size:10.5px;color:var(--faint);white-space:nowrap}
+.bar div:hover:after{content:attr(data-v);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:11px;font-weight:600;padding:3px 7px;border-radius:6px;white-space:nowrap}
+/* entries */
+.entry{padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:flex-start}
+.entry:last-child{border-bottom:none}
+.time{font-size:12px;color:var(--faint);width:58px;flex:none;padding-top:2px;font-variant-numeric:tabular-nums}
+.etext{flex:1;line-height:1.55;user-select:text;word-break:break-word}
+.emeta{font-size:11.5px;color:var(--faint);margin-top:4px}
+.acts{display:flex;gap:4px;opacity:0;transition:.15s}
+.entry:hover .acts{opacity:1}
+.ib{width:30px;height:30px;border-radius:9px;border:none;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.ib:hover{background:var(--panel2);color:var(--text)}
+.ib.del:hover{color:var(--danger)}
+.ib svg{width:15px;height:15px}
+.day{font-size:12px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:22px 0 2px}
+.day:first-child{margin-top:0}
+.empty{text-align:center;padding:46px 20px;color:var(--muted)}
+.empty .ico{margin:0 auto 14px;width:52px;height:52px;border-radius:16px}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:6px}
+.search{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 12px;width:300px;height:40px}
+.search svg{width:16px;height:16px;color:var(--faint)}
+input{font:inherit;color:var(--text);background:transparent;border:none;outline:none;flex:1;min-width:0}
+/* settings */
+.set{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:none}
+.set b{font-weight:600;display:block}
+.set span{color:var(--muted);font-size:13px}
+.sw{width:42px;height:24px;border-radius:20px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:.2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FAF6EE;box-shadow:0 1px 3px rgba(23,24,26,.25);transition:.2s}
+.sw.on{background:var(--teal)}
+.sw.on:after{left:21px}
+.seg{display:flex;background:var(--panel2);border-radius:11px;padding:3px;gap:2px}
+.seg button{font:inherit;font-size:13px;font-weight:600;border:none;background:transparent;color:var(--muted);padding:7px 14px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.keyrow{display:flex;gap:10px;margin-top:14px}
+.field{flex:1;display:flex;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0 14px;height:44px}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.btn{font:inherit;font-weight:600;border:none;border-radius:12px;padding:0 18px;height:44px;cursor:pointer;color:var(--onacc);background:var(--accent);box-shadow:0 6px 16px var(--ring);transition:.15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:var(--panel2);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+.btn.red{background:transparent;color:var(--danger);border:1px solid var(--line);box-shadow:none}
+.btn.red:hover{background:var(--soft)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px}
+.pill.ok{background:var(--soft);color:var(--tagc)}
+.pill.no{background:var(--panel2);color:var(--danger)}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.msg{font-size:13px;margin-top:10px;min-height:18px}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--danger)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.k{padding:16px;border-radius:14px;background:var(--panel2)}
+.k div{margin-bottom:10px;display:flex;gap:4px;flex-wrap:wrap}
+.k span{font-size:13px;color:var(--muted)}
+.app{display:flex;align-items:center;gap:12px;padding:9px 0}
+.av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:14px;color:#C8B8E6;flex:none}
+.app .nm{flex:1;min-width:0}
+.app .nm b{font-weight:600;display:flex;justify-content:space-between;font-size:13.5px}
+.app .nm b em{font-style:normal;color:var(--muted);font-weight:500;font-size:12px}
+.track{height:6px;border-radius:6px;background:var(--panel2);margin-top:7px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#1E4D47,#C8B8E6)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.chip{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:6px 13px;border-radius:20px;cursor:pointer}.chip em{font-style:normal;opacity:.6;margin-left:5px}.chip.on{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.recap{display:flex;align-items:center;gap:22px;margin-top:16px;background:var(--panel);border-left:4px solid var(--lav)}
+.recap .rbig{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:30px;font-weight:700;letter-spacing:-.6px;line-height:1}
+.recap .rtxt{flex:1;color:var(--muted);font-size:13.5px;line-height:1.55}.recap .rtxt b{color:var(--text);font-weight:600}
+.delta{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--soft);color:var(--tagc)}
+.dict{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.dict .chip{cursor:default;display:inline-flex;align-items:center;gap:6px}.dict .chip i{font-style:normal;cursor:pointer;opacity:.55}.dict .chip i:hover{opacity:1}
+.tone .seg button{padding:6px 11px;font-size:12.5px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:20px;background:var(--soft);color:var(--tagc);margin-left:6px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* meetings */
+.head{flex-wrap:wrap}
+.hacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search.sm{width:240px}
+.btn.sm{height:40px;padding:0 16px;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.sm svg{width:15px;height:15px;flex:none}
+.nav .recdot{margin-left:auto}
+.recdot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--ring)}70%{box-shadow:0 0 0 7px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+.banner{display:flex;align-items:center;gap:16px;margin-bottom:16px;background:var(--grad);color:#F4EDE1;border:none;flex-wrap:wrap}
+.banner .recdot{background:#C8B8E6;box-shadow:0 0 0 4px rgba(200,184,230,.25);animation:none}
+.banner .bt{flex:1;min-width:200px;line-height:1.5}.banner .bt b{font-size:15px}.banner .bt span{display:block;font-size:12.5px;color:rgba(244,237,225,.78)}
+.banner .clock{color:#F4EDE1}
+.banner .btn{background:#F4EDE1;color:#17181A;box-shadow:none}
+.banner .btn.ghost{background:transparent;color:#F4EDE1;border:1px solid rgba(244,237,225,.35)}
+.clock{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.mrow{display:flex;align-items:center;gap:14px;padding:13px 10px;margin:0 -10px;border-radius:12px;cursor:pointer;transition:background .15s}
+.mrow+.mrow{border-top:1px solid var(--line)}
+.mrow:hover{background:var(--panel2)}
+.mav{width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.mav svg{width:18px;height:18px}
+.mmain{flex:1;min-width:0}
+.mmain b{display:block;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snip{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+mark{background:rgba(200,184,230,.65);color:inherit;border-radius:3px;padding:0 1px}
+.state{font-size:11.5px;font-weight:650;padding:3px 10px;border-radius:20px;background:var(--panel2);color:var(--muted);white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px}
+.state.rec{background:var(--accent);color:var(--onacc)}
+.state.rec .recdot{background:var(--onacc);animation:none;width:6px;height:6px}
+.chev{color:var(--faint);flex:none;width:16px;height:16px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;margin-bottom:14px;padding:4px 8px 4px 2px;border-radius:8px}
+.back:hover{color:var(--text)}
+.back svg{width:16px;height:16px}
+.dtitle{display:flex;align-items:center;gap:6px;min-width:0}
+.dtitle h1{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;line-height:1.2}
+.dtitle input{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:24px;font-weight:650;letter-spacing:-.5px;background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:2px 10px;box-shadow:0 0 0 3px var(--ring);width:100%;max-width:520px}
+.dhead{align-items:flex-start}
+.dhead>div:first-child{flex:1 1 380px;min-width:0}
+.dmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--muted);margin-top:6px;font-size:13px}
+.dmeta .tag{margin-left:0}
+.dacts{display:flex;gap:8px;flex-wrap:wrap}
+.btn.ghost.sm,.btn.red.sm{height:38px}
+.note{border-left:4px solid var(--lav);background:var(--panel);border-radius:12px;padding:11px 16px;font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tabsbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.tabsbar .seg button{display:inline-flex;align-items:center;gap:7px}
+.tabsbar .seg button:disabled{opacity:.45;cursor:default}
+.tabsbar .seg .recdot{width:6px;height:6px}
+.trow{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:none}
+.ts{font-size:12px;color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums;width:58px;flex:none;padding-top:3px}
+.trow .etext{font-size:14px;line-height:1.6}
+.trow.err .etext{color:var(--faint);font-style:italic}
+.livehead{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:4px;flex-wrap:wrap}
+.livehead .sub{margin:0;font-size:12.5px}
+.prog{flex:1;min-width:140px;height:6px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#1E4D47,#C8B8E6);transition:width 1s linear}
+.livebox{max-height:440px;overflow-y:auto;padding-right:6px}
+.livebox::-webkit-scrollbar{width:8px}.livebox::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.pending{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding:12px 0 2px}
+.dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-right:3px;animation:blink 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.sumtext{background:var(--soft);border-radius:14px;padding:16px 18px;line-height:1.65;font-size:14.5px;user-select:text}
+.sumtext p+p{margin-top:5px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px}
+.sec{margin-top:22px;min-width:0}
+.sec.full{grid-column:1/-1}
+.sec h4{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:650;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.sec h4 em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:20px;background:var(--panel2);color:var(--muted);letter-spacing:0}
+.bul{list-style:none}
+.bul li{position:relative;padding:8px 0 8px 20px;line-height:1.55;border-bottom:1px solid var(--line);user-select:text}
+.bul li:last-child{border-bottom:none}
+.bul li:before{content:"";position:absolute;left:3px;top:16px;width:6px;height:6px;border-radius:50%;background:var(--lav)}
+.bul.todo li{padding-left:26px}
+.bul.todo li:before{top:12px;left:0;width:11px;height:11px;border-radius:4px;background:transparent;border:2px solid var(--accent)}
+.bul .none{color:var(--faint);font-style:italic;padding-left:0}
+.bul .none:before{display:none}
+.kw{display:flex;flex-wrap:wrap;gap:10px}
+.kw .chip{font-size:13.5px;padding:8px 15px;color:var(--text)}
+.kw .chip:hover{border-color:var(--accent)}
+.kw .chip em{color:var(--accent);opacity:1;font-weight:700}
+.callout{margin-top:14px;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.5}
+.callout svg{width:18px;height:18px;color:var(--accent);flex:none}
+.callout b{font-weight:650}
+@media (max-width:1000px){.sgrid{grid-template-columns:1fr}}
+@media (max-width:1000px){.g-hero{grid-template-columns:1fr 1fr}.g-mini{grid-template-columns:1fr 1fr}.g-two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo"><i style="height:8px"></i><i style="height:14px"></i><i style="height:18px"></i><i style="height:12px"></i><i style="height:7px"></i></div>
+    <div><b>Ridit Flow</b><small id="ver">v1.5.0</small></div></div>
+  <div class="nav on" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</div>
+  <div class="nav" data-p="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4M3 4v5h5"/></svg>History</div>
+  <div class="nav" data-p="meetings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="2.5"/><path d="m15 10.5 6-3.5v10l-6-3.5"/></svg>Meetings<span class="recdot" id="navRec" hidden></span></div>
+  <div class="nav" data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</div>
+  <div class="side-foot">Hold <kbd>Ctrl</kbd> + <kbd>Win</kbd> to talk, or click mouse <b>Back</b>. Mouse <b>Forward</b> sends.</div>
+</aside>
+
+<main>
+  <!-- HOME -->
+  <section class="page on" id="home">
+    <div class="head"><div><h1 id="greet">Good evening</h1><div class="sub" id="greetSub">Here's how much you've been talking.</div></div></div>
+    <div class="grid g-hero">
+      <div class="card hero"><div class="label">Today</div><div class="big" id="sToday">0</div><div class="unit">words spoken</div></div>
+      <div class="card"><div class="label">This week</div><div class="big" id="sWeek">0</div><div class="unit">words</div></div>
+      <div class="card"><div class="label">This month</div><div class="big" id="sMonth">0</div><div class="unit">words</div></div>
+      <div class="card"><div class="label">All time</div><div class="big" id="sAll">0</div><div class="unit">words</div></div>
+    </div>
+    <div class="grid g-mini">
+      <div class="card mini"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div><b id="sDict">0</b><span>dictations</span></div></div>
+      <div class="card mini"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></div><div><b id="sSaved">0</b><span id="sSavedSub">saved vs typing</span></div></div>
+      <div class="card mini"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><div><b id="sWpm">0</b><span>words per minute</span></div></div>
+      <div class="card mini"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg></div><div><b id="sStreak">0</b><span>day streak</span></div></div>
+    </div>
+    <div class="card recap" id="recap"></div>
+    <div class="grid g-two">
+      <div class="card"><div class="ctitle"><h3>Last 14 days</h3><span class="sub" style="margin:0;font-size:12px">words per day</span></div><div class="chart" id="chart"></div></div>
+      <div class="card"><div class="ctitle"><h3>Top apps &amp; sites</h3><span class="sub" style="margin:0;font-size:12px">where you talk most</span></div><div id="apps"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><div class="ctitle"><h3>Recent</h3><span class="link" data-go="history">See all</span></div><div id="recent"></div></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="page" id="history">
+    <div class="head"><div><h1>History</h1><div class="sub" id="histSub">Everything you've dictated, kept only on this PC.</div></div>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search your dictations"></div></div>
+    <div class="chips" id="chips"></div>
+    <div class="card" id="histList"></div>
+  </section>
+
+  <!-- MEETINGS -->
+  <section class="page" id="meetings">
+    <div id="mList">
+      <div class="head"><div><h1>Meetings</h1><div class="sub" id="meetSub">Zoom and Google Meet notes, kept only on this PC.</div></div>
+        <div class="hacts"><div class="search sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mq" placeholder="Search meetings"></div>
+          <button class="btn sm" id="mStart"></button></div></div>
+      <div class="card banner" id="mBanner" hidden></div>
+      <div class="card" id="mItems"></div>
+    </div>
+    <div id="mDetail" hidden>
+      <span class="back" id="mBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>All meetings</span>
+      <div class="head dhead"><div><div class="dtitle" id="dTitle"></div><div class="dmeta" id="dMeta"></div></div>
+        <div class="dacts" id="dActs"></div></div>
+      <div id="dNote"></div>
+      <div class="tabsbar"><div class="seg" id="dTabs"><button data-t="live">Live</button><button data-t="transcript">Transcript</button><button data-t="summary">Summary</button><button data-t="keywords">Keywords</button></div>
+        <button class="btn ghost sm" id="dCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy</span></button></div>
+      <div class="card" id="dBody"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page" id="settings">
+    <div class="head"><div><h1>Settings</h1><div class="sub">Make Ridit Flow yours.</div></div></div>
+    <div class="grid" style="gap:16px">
+      <div class="card">
+        <div class="ctitle" style="margin-bottom:4px"><h3>Groq API key</h3><span id="keyState"></span></div>
+        <div class="sub" style="font-size:13px">Ridit Flow uses your own key for speech-to-text. It's stored only on this PC. Get one free at console.groq.com/keys.</div>
+        <div class="keyrow"><div class="field"><input id="key" type="password" placeholder="gsk_..." autocomplete="off" spellcheck="false"></div>
+          <button class="btn ghost" id="eye" style="width:44px;padding:0" title="Show"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="btn" id="saveKey">Save key</button></div>
+        <div class="msg" id="keyMsg"></div>
+      </div>
+      <div class="card">
+        <div class="ctitle" style="margin-bottom:0"><h3>Preferences</h3></div>
+        <div class="set"><div><b>Appearance</b><span>Light, dark, or follow Windows.</span></div>
+          <div class="seg" id="theme"><button data-t="light">Light</button><button data-t="dark">Dark</button><button data-t="">System</button></div></div>
+        <div class="set"><div><b>Show the listening pill</b><span>The small black pill at the bottom centre while you talk.</span></div><div class="sw" data-s="showPill"></div></div>
+        <div class="set"><div><b>Auto-send</b><span>Press Enter after every dictation. Saying "send it" always works.</span></div><div class="sw" data-s="autoSend"></div></div>
+        <div class="set"><div><b>Start with Windows</b><span>Ready to listen as soon as you sign in.</span></div><div class="sw" data-s="autostart"></div></div>
+      </div>
+      <div class="card">
+        <div class="ctitle" style="margin-bottom:4px"><h3>Custom dictionary</h3><span class="sub" style="margin:0;font-size:12px" id="dictCount"></span></div>
+        <div class="sub" style="font-size:13px">Names and words Ridit Flow should always spell your way, like Jhunjhunu, Groq or your friends' names.</div>
+        <div class="keyrow"><div class="field"><input id="dictIn" placeholder="Add a word or name, press Enter" autocomplete="off" spellcheck="false"></div><button class="btn" id="dictAdd">Add</button></div>
+        <div class="dict" id="dict"></div>
+      </div>
+      <div class="card tone">
+        <div class="ctitle" style="margin-bottom:4px"><h3>Tone per app</h3></div>
+        <div class="sub" style="font-size:13px">How your words get written in each app or website. Default keeps your own tone.</div>
+        <div id="tones"></div>
+      </div>
+      <div class="card">
+        <div class="ctitle" style="margin-bottom:4px"><h3>Meeting notes</h3><span class="link" data-go="meetings">Open Meetings</span></div>
+        <div class="sub" style="font-size:13px;line-height:1.55">Start from the tray menu or the Meetings tab. Ridit Flow records what you hear plus your mic, adds to the transcript every 3 minutes using your Groq key, and writes a summary when you stop. Only the text is kept, on this PC; audio is never saved. Recording stops by itself after 3 hours. Ctrl + Win dictation keeps working during a meeting and stays out of the notes.</div>
+        <div class="callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><div><b>Tell participants you're recording.</b> It's polite, and in some places the law requires it.</div></div>
+      </div>
+      <div class="card">
+        <div class="ctitle"><h3>Shortcuts</h3></div>
+        <div class="keys">
+          <div class="k"><div><kbd>Ctrl</kbd><kbd>Win</kbd></div><span>Hold to talk, let go to type it out.</span></div>
+          <div class="k"><div><kbd>Mouse Back</kbd></div><span>Click to start, click again to type it out.</span></div>
+          <div class="k"><div><kbd>Mouse Forward</kbd></div><span>Press Enter, so the message sends.</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="set" style="padding:0"><div><b>Clear history</b><span>Deletes every saved dictation and resets your stats.</span></div><button class="btn red" id="clear">Clear all</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let D=null, stamp=-1, theme='';
+const fmt=n=>n>=10000?(n/1000).toFixed(n>=100000?0:1)+'k':n.toLocaleString('en-IN');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICON_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+const ICON_DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+function go(p){$$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.p===p));$$('.page').forEach(s=>s.classList.toggle('on',s.id===p));$('main').scrollTop=0}
+$$('.nav').forEach(n=>n.onclick=()=>go(n.dataset.p));
+$$('[data-go]').forEach(n=>n.onclick=()=>go(n.dataset.go));
+
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(t){theme=t;const dark=t==='dark'||(t===''&&mq.matches);document.documentElement.classList.toggle('dark',dark);
+  $$('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));return dark}
+mq.addEventListener('change',()=>{if(theme==='')rfTheme('',applyTheme(''))});
+$$('#theme button').forEach(b=>b.onclick=()=>rfTheme(b.dataset.t,applyTheme(b.dataset.t)));
+
+function tm(t){return new Date(t*1000).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}
+function dayName(t){const d=new Date(t*1000),n=new Date();const k=x=>x.toDateString();
+  if(k(d)===k(n))return'Today';n.setDate(n.getDate()-1);if(k(d)===k(n))return'Yesterday';
+  return d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})}
+function row(e,i){return `<div class="entry"><div class="time">${tm(e.t)}</div><div style="flex:1"><div class="etext">${esc(e.x)}</div><div class="emeta">${e.w} words${e.ms?' · '+Math.max(1,Math.round(e.ms/1000))+'s':''}${where(e)?'<span class="tag" title="'+esc(e.a||'')+'">'+esc(where(e))+'</span>':''}</div></div>
+  <div class="acts"><button class="ib" title="Copy" onclick="cp(${i})">${ICON_COPY}</button><button class="ib del" title="Delete" onclick="del(${i})">${ICON_DEL}</button></div></div>`}
+function emptyBox(title,text){return `<div class="empty"><div class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><b>${title}</b>${text}</div>`}
+window.cp=i=>{rfCopy(D.entries[i].x).then(ok=>toast(ok?'Copied':'Copy failed'))};
+window.del=i=>{const e=D.entries[i];rfDelete(e.t,e.x).then(()=>{toast('Deleted');load(true)})};
+
+const PAL=['#1E4D47','#17181A','#1E4D47','#17181A','#1E4D47','#17181A'];
+function dur(m){if(m<1)return Math.round(m*60)+'s';if(m<60)return Math.round(m)+'m';const h=Math.floor(m/60);return h+'h '+Math.round(m-h*60)+'m'}
+function renderHome(){
+  const s=D.stats,h=new Date().getHours();
+  $('#greet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Ridit';
+  $('#greetSub').textContent=s.Today?`You've spoken ${fmt(s.Today)} words today. Keep it flowing.`:"Hold Ctrl + Win and start talking. Your stats show up here.";
+  $('#sToday').textContent=fmt(s.Today);$('#sWeek').textContent=fmt(s.Week);$('#sMonth').textContent=fmt(s.Month);$('#sAll').textContent=fmt(s.All);
+  $('#sDict').textContent=fmt(s.Dictations);$('#sSaved').textContent=dur(s.SavedMin);$('#sSavedSub').textContent=`saved vs typing · ${dur(s.Minutes)} talked`;
+  const amax=Math.max(1,...s.Apps.map(a=>a.words));
+  $('#apps').innerHTML=s.Apps.length?s.Apps.map((a,i)=>`<div class="app"><div class="av" style="background:${PAL[i%6]}">${esc(a.name[0])}</div><div class="nm"><b>${esc(a.name)}<em>${fmt(a.words)} words</em></b><div class="track"><i style="width:${Math.max(4,a.words/amax*100)}%"></i></div></div></div>`).join(''):emptyBox('Nothing yet','Dictate somewhere and the app or website shows up here.');
+  $('#sWpm').textContent=s.WPM||'–';$('#sStreak').textContent=s.Streak;
+  const max=Math.max(1,...s.Days.map(d=>d.words));
+  $('#chart').innerHTML=s.Days.map((d,i)=>`<div class="bar ${d.words?'has':''} ${i===13?'today':''}"><div style="height:${Math.max(3,d.words/max*100)}%" data-v="${d.words} words"></div><span>${i%2===1||i===13?d.label.split(' ')[1]:''}</span></div>`).join('');
+  const r=D.entries.slice(0,5);
+  $('#recent').innerHTML=r.length?r.map((e,i)=>`<div class="entry"><div class="time">${tm(e.t)}</div><div class="etext" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(e.x)}</div>${where(e)?'<span class="tag" style="flex:none" title="'+esc(e.a||'')+'">'+esc(where(e))+'</span>':''}</div>`).join(''):emptyBox('Nothing yet','Your dictations will appear here.');
+}
+function renderRecap(){
+  const r=D.stats.Recap,el=$('#recap');
+  if(!r.Words&&!r.LastWeek){el.innerHTML='<div class="rtxt"><b>Your weekly recap</b><br>Talk a little this week and your recap shows up here.</div>';return}
+  const pct=r.LastWeek?Math.round((r.Words-r.LastWeek)/r.LastWeek*100):null;
+  const d=pct===null?'New this week':(pct>=0?'+'+pct+'% vs last week':pct+'% vs last week');
+  el.innerHTML=`<div><div class="label">This week</div><div class="rbig" style="margin-top:8px">${fmt(r.Words)}</div><div class="unit">words</div></div>
+  <div class="rtxt">You spoke <b>${fmt(r.Words)} words</b> in <b>${fmt(r.Dictations)} dictations</b> and saved <b>${dur(r.SavedMin)}</b> of typing.${r.TopPlace?` Most of it went to <b>${esc(r.TopPlace)}</b>.`:''}${r.BestDay?` Your best day was <b>${r.BestDay}</b> with ${fmt(r.BestDayWords)} words.`:''}</div>
+  <span class="delta">${d}</span>`;
+}
+function renderDict(){
+  const w=D.settings.dictionary;
+  $('#dict').innerHTML=w.length?w.map((x,i)=>`<span class="chip">${esc(x)}<i data-i="${i}" title="Remove">✕</i></span>`).join(''):'<span class="sub" style="font-size:13px">No words yet.</span>';
+  $('#dictCount').textContent=w.length?w.length+' words':'';
+  $$('#dict i').forEach(b=>b.onclick=()=>{const n=w.slice();n.splice(+b.dataset.i,1);saveDict(n)});
+}
+function saveDict(list){rfSetDict(list).then(out=>{D.settings.dictionary=out;renderDict();toast('Saved')})}
+function addDict(){const v=$('#dictIn').value;if(!v.trim())return;const parts=v.split(',').map(x=>x.trim()).filter(Boolean);$('#dictIn').value='';saveDict(D.settings.dictionary.concat(parts))}
+$('#dictAdd').onclick=addDict;$('#dictIn').onkeydown=e=>{if(e.key==='Enter')addDict()};
+const TONES=[['','Default'],['casual','Casual'],['professional','Pro'],['plain','Plain']];
+function renderTones(){
+  const t=D.settings.tones,names=D.stats.Places.slice();
+  Object.keys(t).forEach(n=>{if(!names.includes(n))names.push(n)});
+  ['WhatsApp Web','Gmail','ChatGPT','VS Code'].forEach(n=>{if(names.length<4&&!names.includes(n))names.push(n)});
+  $('#tones').innerHTML=names.slice(0,14).map(n=>`<div class="set"><div><b>${esc(n)}</b></div><div class="seg" data-n="${esc(n)}">${TONES.map(([v,l])=>`<button data-v="${v}" class="${(t[n]||'')===v?'on':''}">${l}</button>`).join('')}</div></div>`).join('');
+  $$('#tones .seg button').forEach(b=>b.onclick=()=>{const n=b.parentNode.dataset.n,v=b.dataset.v;rfSetTone(n,v).then(()=>{if(v)D.settings.tones[n]=v;else delete D.settings.tones[n];renderTones();toast('Saved')})});
+}
+function where(e){return e.s||e.a||''}
+let pick='';
+function renderChips(){
+  const c={};D.entries.forEach(e=>{const w=where(e);if(w)c[w]=(c[w]||0)+1});
+  const names=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,14);
+  if(pick&&!c[pick])pick='';
+  $('#chips').innerHTML=names.length?`<button class="chip${pick?'':' on'}" data-w="">All</button>`+names.map(n=>`<button class="chip${n===pick?' on':''}" data-w="${esc(n)}">${esc(n)}<em>${c[n]}</em></button>`).join(''):'';
+  $$('#chips .chip').forEach(b=>b.onclick=()=>{pick=b.dataset.w;renderHistory()});
+}
+function renderHistory(){
+  renderChips();
+  const q=$('#q').value.trim().toLowerCase();let html='',last='',n=0;
+  D.entries.forEach((e,i)=>{if(q&&!e.x.toLowerCase().includes(q))return;if(pick&&where(e)!==pick)return;n++;const d=dayName(e.t);if(d!==last){html+=`<div class="day">${d}</div>`;last=d}html+=row(e,i)});
+  $('#histList').innerHTML=n?html:(q||pick?emptyBox('No matches','Try another word.'):emptyBox('No dictations yet','Hold Ctrl + Win, talk, and let go. Everything you say lands here.'));
+  $('#histSub').textContent=D.entries.length?`${fmt(D.entries.length)} dictations, kept only on this PC.`:"Everything you've dictated, kept only on this PC.";
+}
+function renderSettings(){
+  const s=D.settings;
+  $('#keyState').innerHTML=s.hasKey?`<span class="pill ok"><i></i>Connected · ${esc(s.keyHint)}</span>`:'<span class="pill no"><i></i>No key</span>';
+  $$('.sw').forEach(w=>w.classList.toggle('on',!!s[w.dataset.s]));
+}
+$('#q').oninput=renderHistory;
+$$('.sw').forEach(w=>w.onclick=()=>{const on=!w.classList.contains('on');w.classList.toggle('on',on);
+  rfSetting(w.dataset.s,on).then(err=>{if(err){w.classList.toggle('on',!on);toast(err)}else{D.settings[w.dataset.s]=on;toast('Saved')}})});
+$('#eye').onclick=()=>{const k=$('#key');k.type=k.type==='password'?'text':'password'};
+$('#saveKey').onclick=async()=>{const k=$('#key').value.trim(),m=$('#keyMsg'),b=$('#saveKey');
+  if(!k){m.className='msg no';m.textContent='Paste your key first.';return}
+  b.disabled=true;b.textContent='Checking…';m.className='msg';m.textContent='';
+  const r=await rfSaveKey(k);b.disabled=false;b.textContent='Save key';
+  m.className='msg '+(r.ok?'ok':'no');m.textContent=r.msg;if(r.ok){$('#key').value='';load(true)}};
+$('#key').onkeydown=e=>{if(e.key==='Enter')$('#saveKey').click()};
+$('#clear').onclick=()=>{const b=$('#clear');if(b.dataset.arm){rfClear().then(()=>{toast('History cleared');load(true)});b.textContent='Clear all';delete b.dataset.arm}
+  else{b.dataset.arm=1;b.textContent='Click again to confirm';setTimeout(()=>{b.textContent='Clear all';delete b.dataset.arm},3000)}};
+
+// ---- Meetings ----
+let M={list:null,cur:null,id:'',tab:'',q:'',stamp:-1,hl:''};
+const ICON_MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const ICON_CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+const ICON_STOP='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+const ICON_REC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>';
+const ICON_DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
+const ICON_PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>';
+const ICON_SPARK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>';
+const CHUNK=180;
+function clk(sec){sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec/60)%60,s=sec%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(s):p(m)+':'+p(s)}
+function mdur(sec){return sec<60?Math.max(1,Math.round(sec))+'s':dur(sec/60)}
+function mdate(t){const d=new Date(t*1000);return dayName(t)==='Today'||dayName(t)==='Yesterday'?dayName(t)+', '+tm(t):d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})+', '+tm(t)}
+function elapsed(m){return Math.max(0,Date.now()/1000-m.start)}
+function mtitle(m){return m.title||(m.status==='recording'?'Meeting in progress':m.status==='done'?'Untitled meeting':'Writing the notes…')}
+function hlText(t,q){const e=esc(t);if(!q)return e;const qq=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return e.replace(new RegExp(qq,'gi'),x=>'<mark>'+x+'</mark>')}
+function stateTag(m,busy){
+  if(m.status==='recording'&&M.list&&M.list.recording===m.id)return '<span class="state rec"><span class="recdot"></span>Recording</span>';
+  if(m.status==='transcribing')return '<span class="state">Finishing transcript</span>';
+  if(m.status==='summarizing'||busy)return '<span class="state">Writing summary</span>';
+  return '';
+}
+function appAv(a){return a==='Zoom'?'Z':a==='Google Meet'?'M':a==='Teams'?'T':ICON_MIC}
+
+function renderMeetList(){
+  const L=M.list,rec=L.recording;
+  $('#navRec').hidden=!rec;
+  const b=$('#mStart');
+  b.innerHTML=rec?ICON_STOP+'Stop meeting notes':ICON_REC+'Start meeting notes';
+  b.className='btn sm'+(rec?' ghost':'');
+  b.disabled=!L.running&&!rec;b.title=L.running?'':'Ridit Flow isn\'t running';
+  const ban=$('#mBanner'),rm=rec&&L.items.find(i=>i.id===rec);
+  ban.hidden=!rm;
+  if(rm)ban.innerHTML=`<span class="recdot"></span><div class="clock" data-el="${rm.start}">${clk(elapsed(rm))}</div><div class="bt"><b>Recording${rm.app?' · '+esc(rm.app):''}</b><span>The transcript updates every 3 minutes. Remember to tell participants you're recording.</span></div><button class="btn sm" onclick="openMeet('${rm.id}','live')">Open live view</button>`;
+  const its=L.items;
+  $('#meetSub').textContent=M.q?`${its.length} meeting${its.length===1?'':'s'} mention “${M.q}”.`:its.length?`${its.length} meeting${its.length>1?'s':''}, kept only on this PC.`:'Zoom and Google Meet notes, kept only on this PC.';
+  if(!its.length){$('#mItems').innerHTML=M.q?emptyBox('No matches','Try another word.'):emptyBox('No meetings yet',`Join a Zoom or Google Meet call, then click <b>Start meeting notes</b> here or in the tray menu.`);return}
+  $('#mItems').innerHTML=its.map(m=>{const live=m.status==='recording'&&rec===m.id;
+    const meta=[mdate(m.start),live?'<span data-el="'+m.start+'">'+clk(elapsed(m))+'</span>':mdur(m.duration),m.words?fmt(m.words)+' words':''].filter(Boolean).join(' · ');
+    return `<div class="mrow" onclick="openMeet('${m.id}')"><div class="mav">${appAv(m.app)}</div><div class="mmain"><b>${hlText(mtitle(m),M.q)}</b><div class="emeta">${meta}${m.app?'<span class="tag">'+esc(m.app)+'</span>':''}${m.micOnly?'<span class="tag">Mic only</span>':''}</div>${m.snippet?'<div class="snip">'+hlText(m.snippet,M.q)+'</div>':''}</div>${stateTag(m,L.busy.includes(m.id))}${ICON_CHEV}</div>`}).join('');
+}
+window.meetCtl=start=>rfMeetCtl(start).then(err=>{if(err)toast(err);else{toast(start?'Starting meeting notes…':'Stopping… the summary follows in a moment');setTimeout(()=>loadMeet(true),900)}});
+$('#mStart').onclick=()=>meetCtl(!M.list.recording);
+let mqT=0;$('#mq').oninput=()=>{clearTimeout(mqT);mqT=setTimeout(()=>{M.q=$('#mq').value.trim();loadMeet(true)},200)};
+$('#mBack').onclick=()=>{M.id='';M.cur=null;$('#mDetail').hidden=true;$('#mList').hidden=false;$('main').scrollTop=0};
+
+window.openMeet=async(id,tab)=>{M.id=id;M.cur=await rfMeeting(id);if(!M.cur){toast('That meeting is gone');return}
+  M.hl=M.q;M.tab=tab||defTab(M.cur);$('#mList').hidden=true;$('#mDetail').hidden=false;$('main').scrollTop=0;renderDetail(true)};
+function isRec(m){return m.status==='recording'&&M.list&&M.list.recording===m.id}
+function defTab(m){if(isRec(m))return'live';if(M.q)return'transcript';return m.summary||m.status!=='done'?'summary':'transcript'}
+function renderDetail(scroll){
+  const m=M.cur;if(!m)return;const rec=isRec(m),busy=M.list&&M.list.busy.includes(m.id);
+  if(!$('#dTitle input'))$('#dTitle').innerHTML=`<h1 title="${esc(mtitle(m))}">${esc(mtitle(m))}</h1>${m.status==='done'?`<button class="ib" title="Rename" onclick="renameMeet()">${ICON_PEN}</button>`:''}`;
+  const words=m.segments.filter(s=>!s.err).reduce((n,s)=>n+s.x.split(/\s+/).filter(Boolean).length,0);
+  $('#dMeta').innerHTML=[mdate(m.start),rec?'<span data-el="'+m.start+'">'+clk(elapsed(m))+'</span>':mdur(m.duration),words?fmt(words)+' words':''].filter(Boolean).join('<span style="opacity:.5">·</span>')+(m.app?'<span class="tag">'+esc(m.app)+'</span>':'')+(m.language?'<span class="tag">'+esc(m.language[0].toUpperCase()+m.language.slice(1))+'</span>':'');
+  $('#dActs').innerHTML=(rec?`<button class="btn sm" onclick="meetCtl(false)">${ICON_STOP}Stop</button>`:'')+
+    `<button class="btn ghost sm" onclick="exportMeet()">${ICON_DL}Export .md</button>`+
+    (rec?'':`<button class="btn red sm" id="dDel" onclick="delMeet(this)">${ICON_DEL}<span>Delete</span></button>`);
+  const notes=[];if(m.note)notes.push(esc(m.note));if(m.failed)notes.push(`${m.failed} part${m.failed>1?'s':''} couldn't be transcribed (marked in the transcript).`);
+  $('#dNote').innerHTML=notes.length?'<div class="note">'+notes.join('<br>')+'</div>':'';
+  $$('#dTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===M.tab);b.innerHTML=b.dataset.t==='live'?(rec?'<span class="recdot"></span>':'')+'Live':b.textContent;
+    b.onclick=()=>{M.tab=b.dataset.t;renderDetail(true)}});
+  $('#dCopy').style.visibility=M.tab==='live'&&!m.segments.length?'hidden':'visible';
+  const body=$('#dBody');
+  if(M.tab==='live')body.innerHTML=liveView(m,rec);
+  else if(M.tab==='transcript')body.innerHTML=m.segments.length?m.segments.map(segRow).join(''):emptyBox('No transcript yet',rec?'The first part appears about 3 minutes in.':'Nothing was transcribed for this meeting.');
+  else if(M.tab==='summary')body.innerHTML=summaryView(m,busy);
+  else body.innerHTML=kwView(m,busy);
+  if(M.tab==='live'){const lb=$('#liveBox');if(lb)lb.scrollTop=lb.scrollHeight}
+  if(M.tab==='transcript'&&M.hl&&scroll){const mk=body.querySelector('mark');if(mk)mk.scrollIntoView({block:'center'})}
+  $$('#dBody [data-kw]').forEach(c=>c.onclick=()=>{M.hl=c.dataset.kw;M.tab='transcript';renderDetail(true)});
+}
+function segRow(s){return `<div class="trow${s.err?' err':''}"><span class="ts">${clk(s.t)}</span><div class="etext">${hlText(s.x,M.hl)}</div></div>`}
+function liveView(m,rec){
+  if(!rec)return emptyBox('This meeting has ended',`The full transcript is in the <b>Transcript</b> tab${m.summary?' and the notes are in <b>Summary</b>':''}.`);
+  const el=elapsed(m),next=m.next_at||CHUNK,left=Math.max(0,next-el),pct=Math.min(100,(1-left/CHUNK)*100);
+  const recent=m.segments.slice(-40);
+  return `<div class="livehead"><span class="state rec"><span class="recdot"></span>Live</span><div class="clock" data-el="${m.start}">${clk(el)}</div><div class="prog"><i id="liveProg" style="width:${pct}%"></i></div><span class="sub" id="liveNext" data-next="${m.start+next}">Next update in ${clk(left)}</span></div>
+  <div class="livebox" id="liveBox">${recent.length?recent.map(segRow).join(''):'<div class="empty" style="padding:34px 10px"><b>Listening…</b>The first part of the transcript appears about 3 minutes in.</div>'}
+  ${m.pending?'<div class="pending"><span class="dots"><i></i><i></i><i></i></span>Transcribing the latest part…</div>':''}</div>`;
+}
+function bul(list,todo){return `<ul class="bul${todo?' todo':''}">${list&&list.length?list.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li class="none">None noted</li>'}</ul>`}
+function working(m,busy){return busy||m.status==='summarizing'||m.status==='transcribing'||isRec(m)}
+function summaryView(m,busy){
+  if(isRec(m))return emptyBox('Summary comes at the end','Stop the meeting notes and Ridit Flow writes the summary, key points, decisions and action items.');
+  if(working(m,busy))return `<div class="empty"><div class="ico">${ICON_SPARK}</div><b>Writing the summary…</b><span class="dots"><i></i><i></i><i></i></span></div>`;
+  if(!m.summary&&!(m.key_points||[]).length){const err=m.summary_error;
+    return `<div class="empty"><div class="ico">${ICON_SPARK}</div><b>${err?'No summary':'No summary yet'}</b>${err?esc(err):'Write one from the transcript with your Groq key.'}${m.segments.some(s=>!s.err)?`<div style="margin-top:16px"><button class="btn sm" onclick="sumMeet()">${ICON_SPARK}${err?'Try again':'Write summary'}</button></div>`:''}</div>`}
+  return `<div class="sumtext">${m.summary.split('\n').filter(x=>x.trim()).map(x=>'<p>'+esc(x.replace(/^[-•*]\s*/,''))+'</p>').join('')}</div>
+  <div class="sgrid"><div class="sec full"><h4>Key points<em>${(m.key_points||[]).length}</em></h4>${bul(m.key_points)}</div>
+  <div class="sec"><h4>Decisions<em>${(m.decisions||[]).length}</em></h4>${bul(m.decisions)}</div>
+  <div class="sec"><h4>Action items<em>${(m.action_items||[]).length}</em></h4>${bul(m.action_items,true)}</div></div>
+  <div style="margin-top:18px;text-align:right"><span class="link" onclick="sumMeet()">Rewrite summary</span></div>`;
+}
+function kwView(m,busy){
+  const k=m.keywords||[];
+  if(!k.length)return isRec(m)||working(m,busy)?emptyBox('Keywords come with the summary','They show up here when the meeting notes are written.'):emptyBox('No keywords',m.summary_error?'Write the summary first, from the Summary tab.':'Nothing stood out in this meeting.');
+  const all=m.segments.map(s=>s.x.toLowerCase()).join(' ');
+  return `<div class="sub" style="font-size:13px;margin-bottom:14px">The main topics, names and terms. Click one to find it in the transcript.</div><div class="kw">${k.map(w=>{const n=all.split(w.toLowerCase()).length-1;return `<button class="chip" data-kw="${esc(w)}">${esc(w)}${n?'<em>'+n+'</em>':''}</button>`}).join('')}</div>`;
+}
+function transcriptText(m){return m.segments.map(s=>'['+clk(s.t)+'] '+s.x).join('\n')}
+function summaryText(m){const L=(t,a)=>a&&a.length?'\n'+t+':\n'+a.map(x=>'- '+x).join('\n')+'\n':'';
+  return (m.title||'Meeting')+'\n\n'+(m.summary||'')+'\n'+L('Key points',m.key_points)+L('Decisions',m.decisions)+L('Action items',m.action_items)}
+$('#dCopy').onclick=()=>{const m=M.cur;if(!m)return;let t='';
+  if(M.tab==='summary')t=m.summary?summaryText(m):'';else if(M.tab==='keywords')t=(m.keywords||[]).join(', ');else t=transcriptText(m);
+  if(!t.trim()){toast('Nothing to copy yet');return}rfCopy(t).then(ok=>toast(ok?'Copied':'Copy failed'))};
+function meetMD(m){const d=new Date(m.start*1000),L=(t,a,todo)=>a&&a.length?`\n## ${t}\n\n`+a.map(x=>(todo?'- [ ] ':'- ')+x).join('\n')+'\n':'';
+  return `# ${m.title||'Meeting notes'}\n\n**Date:** ${d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}, ${tm(m.start)}  \n**Duration:** ${mdur(m.duration||elapsed(m))}${m.app?'  \n**App:** '+m.app:''}\n`+
+  (m.summary?`\n## Summary\n\n${m.summary}\n`:'')+L('Key points',m.key_points)+L('Decisions',m.decisions)+L('Action items',m.action_items,true)+
+  ((m.keywords||[]).length?`\n## Keywords\n\n${m.keywords.join(', ')}\n`:'')+`\n## Transcript\n\n`+m.segments.map(s=>`**[${clk(s.t)}]** ${s.x}`).join('\n\n')+'\n\n---\nRecorded with Ridit Flow.\n'}
+window.exportMeet=()=>{const m=M.cur;const d=new Date(m.start*1000).toISOString().slice(0,10);rfMeetExport(d+' '+(m.title||'Meeting notes'),meetMD(m)).then(r=>toast(r.msg))};
+window.delMeet=b=>{if(b.dataset.arm){rfMeetDelete(M.id).then(err=>{if(err){toast(err);return}toast('Meeting deleted');$('#mBack').click();loadMeet(true)});return}
+  b.dataset.arm=1;b.querySelector('span').textContent='Click again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.querySelector('span').textContent='Delete'}},3000)};
+window.sumMeet=()=>rfMeetSummarize(M.id).then(err=>{if(err){toast(err);return}toast('Writing the summary…');loadMeet(true)});
+window.renameMeet=()=>{const m=M.cur;$('#dTitle').innerHTML=`<input id="dTitleIn" value="${esc(m.title||'')}" placeholder="Meeting title" maxlength="120">`;const i=$('#dTitleIn');i.focus();i.select();
+  const done=save=>{const v=i.value.trim();i.onblur=null;$('#dTitle').innerHTML='';if(save&&v&&v!==m.title)rfMeetRename(m.id,v).then(err=>{if(err)toast(err);else{m.title=v;toast('Renamed');loadMeet(true)}renderDetail()});else renderDetail()};
+  i.onkeydown=e=>{if(e.key==='Enter')done(true);if(e.key==='Escape')done(false)};i.onblur=()=>done(true)};
+window.meetChanged=()=>loadMeet(true);
+async function loadMeet(force){
+  const st=await rfMeetStamp();if(!force&&st===M.stamp)return;M.stamp=st;
+  M.list=await rfMeetings(M.q);renderMeetList();
+  if(M.id){const c=await rfMeeting(M.id);if(!c){$('#mBack').click();return}M.cur=c;if(M.tab==='live'&&!isRec(c))M.tab=defTab(c);if(!$('#dTitle input'))renderDetail(false)}
+}
+function tickMeet(){
+  $$('[data-el]').forEach(e=>e.textContent=clk(Date.now()/1000-+e.dataset.el));
+  const n=$('#liveNext');if(n){const left=Math.max(0,+n.dataset.next-Date.now()/1000);n.textContent=left>0?'Next update in '+clk(left):'Updating…';const p=$('#liveProg');if(p)p.style.width=Math.min(100,(1-left/CHUNK)*100)+'%'}
+}
+
+async function load(force){
+  const st=await rfStamp();if(!force&&st===stamp)return;stamp=st;
+  D=await rfData();$('#ver').textContent='v'+D.version;
+  renderHome();renderRecap();renderHistory();renderSettings();renderDict();renderTones();
+}
+(async()=>{D=await rfData();rfTheme(D.settings.theme,applyTheme(D.settings.theme));stamp=-1;await load(true);await loadMeet(true);
+  setInterval(()=>{if(!document.hidden){load(false);loadMeet(false)}},2000);
+  setInterval(()=>{if(!document.hidden)tickMeet()},1000)})();
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,.etext,.sumtext,.bul'))e.preventDefault()});
+</script>
+</body>
+</html>
