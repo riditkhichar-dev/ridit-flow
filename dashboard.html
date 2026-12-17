@@ -353,7 +353,7 @@ mark{background:rgba(200,184,230,.65);color:inherit;border-radius:3px;padding:0 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let D=null, stamp=-1, theme='';
 const fmt=n=>n>=10000?(n/1000).toFixed(n>=100000?0:1)+'k':n.toLocaleString('en-IN');
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ICON_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
 const ICON_DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
 
@@ -386,9 +386,9 @@ function renderHome(){
   $('#greetSub').textContent=s.Today?`You've spoken ${fmt(s.Today)} words today. Keep it flowing.`:"Hold Ctrl + Win and start talking. Your stats show up here.";
   $('#sToday').textContent=fmt(s.Today);$('#sWeek').textContent=fmt(s.Week);$('#sMonth').textContent=fmt(s.Month);$('#sAll').textContent=fmt(s.All);
   $('#sDict').textContent=fmt(s.Dictations);$('#sSaved').textContent=dur(s.SavedMin);$('#sSavedSub').textContent=`saved vs typing · ${dur(s.Minutes)} talked`;
-  const amax=Math.max(1,...s.Apps.map(a=>a.words));
-  $('#apps').innerHTML=s.Apps.length?s.Apps.map((a,i)=>`<div class="app"><div class="av" style="background:${PAL[i%6]}">${esc(a.name[0])}</div><div class="nm"><b>${esc(a.name)}<em>${fmt(a.words)} words</em></b><div class="track"><i style="width:${Math.max(4,a.words/amax*100)}%"></i></div></div></div>`).join(''):emptyBox('Nothing yet','Dictate somewhere and the app or website shows up here.');
-  $('#sWpm').textContent=s.WPM||'–';$('#sStreak').textContent=s.Streak;
+  $('#sWpm').textContent=s.WPM||'–';$('#sStreak').textContent=s.Streak||0;
+  const amax=Math.max(1,...s.Apps.map(a=>a.words||0));
+  $('#apps').innerHTML=s.Apps.length?s.Apps.map((a,i)=>`<div class="app"><div class="av" style="background:${PAL[i%6]}">${esc([...String(a.name||'?')][0])}</div><div class="nm"><b>${esc(a.name)}<em>${fmt(a.words)} words</em></b><div class="track"><i style="width:${Math.max(4,a.words/amax*100)}%"></i></div></div></div>`).join(''):emptyBox('Nothing yet','Dictate somewhere and the app or website shows up here.');
   const max=Math.max(1,...s.Days.map(d=>d.words));
   $('#chart').innerHTML=s.Days.map((d,i)=>`<div class="bar ${d.words?'has':''} ${i===13?'today':''}"><div style="height:${Math.max(3,d.words/max*100)}%" data-v="${d.words} words"></div><span>${i%2===1||i===13?d.label.split(' ')[1]:''}</span></div>`).join('');
   const r=D.entries.slice(0,5);
@@ -585,7 +585,8 @@ function tickMeet(){
 async function load(force){
   const st=await rfStamp();if(!force&&st===stamp)return;stamp=st;
   D=await rfData();$('#ver').textContent='v'+D.version;
-  renderHome();renderRecap();renderHistory();renderSettings();renderDict();renderTones();
+  // Each part draws on its own, so one bad entry can't blank the rest of the page.
+  [renderHome,renderRecap,renderHistory,renderSettings,renderDict,renderTones].forEach(f=>{try{f()}catch(e){console.error(f.name,e)}});
 }
 (async()=>{D=await rfData();rfTheme(D.settings.theme,applyTheme(D.settings.theme));stamp=-1;await load(true);await loadMeet(true);
   setInterval(()=>{if(!document.hidden){load(false);loadMeet(false)}},2000);

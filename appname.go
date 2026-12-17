@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -48,27 +49,29 @@ func windowTitle(h uintptr) string {
 	return windows.UTF16ToString(buf[:n])
 }
 
-// siteFromTitle turns "New chat - ChatGPT - Google Chrome" into "ChatGPT".
-func siteFromTitle(title string) string {
+// knownSiteFromTitle is the fallback when the address bar can't be read: it
+// only matches well-known site names in the tab title ("... - ChatGPT - Google
+// Chrome" -> "ChatGPT") and otherwise returns "", so a chat or page title is
+// never stored.
+func knownSiteFromTitle(title string) string {
 	t := strings.TrimSpace(browserSuffix.ReplaceAllString(title, ""))
 	t = strings.TrimSpace(edgeProfile.ReplaceAllString(t, ""))
 	if t == "" || strings.EqualFold(t, "new tab") {
 		return ""
 	}
-	low := " " + strings.ToLower(t) + " "
+	// Only the last part of the title is the site's own name ("Chat name - Claude").
+	parts := regexp.MustCompile(`\s[-|\x{2013}\x{2014}\x{00b7}]\s`).Split(t, -1)
+	if len(parts) < 2 {
+		return ""
+	}
+	low := " " + strings.ToLower(strings.TrimSpace(parts[len(parts)-1])) + " "
 	for _, k := range knownSites {
 		// Whole words only, so "sharks" isn't Hark and "Usain Bolt" stays itself.
 		if i := strings.Index(low, k.key); i >= 0 && (len(k.key) > 6 || wordAt(low, i, len(k.key))) {
 			return k.name
 		}
 	}
-	// Most sites end the title with their own name: "Some article - Site".
-	parts := regexp.MustCompile(`\s[-|\x{2013}\x{2014}\x{00b7}]\s`).Split(t, -1)
-	name := strings.TrimSpace(parts[len(parts)-1])
-	if len([]rune(name)) > 24 {
-		name = string([]rune(name)[:24]) + "…"
-	}
-	return name
+	return ""
 }
 
 var friendlyApps = map[string]string{
@@ -81,18 +84,30 @@ var friendlyApps = map[string]string{
 	"ms-teams": "Teams", "teams": "Teams", "zoom": "Zoom", "spotify": "Spotify", "hark": "Hark",
 }
 
-// foregroundApp names the app in front ("Chrome") and, for a browser, the
-// site in the active tab ("ChatGPT"). Only the site's name is kept, never the link.
-func foregroundApp() (app, site string) {
+// foregroundApp names the app in front ("Chrome") and, for a browser, starts
+// finding the site in the active tab ("ChatGPT") from its address bar. Only the
+// site's name is kept, never the link, the page title or the chat name.
+func foregroundApp() (app string, site <-chan string) {
+	ch := make(chan string, 1)
 	h, _, _ := pGetForegroundWindow.Call()
 	if h == 0 {
-		return "", ""
+		ch <- ""
+		return "", ch
 	}
 	app = processName(h)
-	if browsers[app] {
-		site = siteFromTitle(windowTitle(h))
+	if !browsers[app] {
+		ch <- ""
+		return app, ch
 	}
-	return app, site
+	title := windowTitle(h)
+	go func() {
+		s := siteFromURL(browserURLTimeout(h, 1500*time.Millisecond))
+		if s == "" {
+			s = knownSiteFromTitle(title)
+		}
+		ch <- s
+	}()
+	return app, ch
 }
 
 func processName(h uintptr) string {

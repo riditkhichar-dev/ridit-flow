@@ -9,7 +9,7 @@
 Hold a key, talk, let go, and clean text appears where your cursor is.
 It's fast, light, and private. Built with Go and Win32, powered by Groq.
 
-[![Download](https://img.shields.io/badge/Download-v1.5.0-1E4D47?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/riditkhichar-dev/ridit-flow/releases/latest)
+[![Download](https://img.shields.io/badge/Download-v1.5.1-1E4D47?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/riditkhichar-dev/ridit-flow/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-C8B8E6?style=for-the-badge)](LICENSE)
 ![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-17181A?style=for-the-badge)
 ![Go](https://img.shields.io/badge/Go-Win32-00ADD8?style=for-the-badge&logo=go&logoColor=white)
@@ -74,7 +74,7 @@ Start it from the tray or the **Meetings** tab. Ridit Flow records what you hear
 
 ## 🚀 Install
 
-1. Download **`RiditFlow-Setup-1.5.0.exe`** from [Releases](https://github.com/riditkhichar-dev/ridit-flow/releases/latest).
+1. Download **`RiditFlow-Setup-1.5.1.exe`** from [Releases](https://github.com/riditkhichar-dev/ridit-flow/releases/latest).
 2. Run it. No admin rights are needed. If SmartScreen warns you (the app isn't code-signed yet), click **More info → Run anyway**.
 3. Paste a free Groq API key from [console.groq.com/keys](https://console.groq.com/keys).
 4. Look for the icon in your system tray, and you're ready.

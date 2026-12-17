@@ -12,8 +12,8 @@ SetCompressor /SOLID lzma
 
 !define APP_NAME      "Ridit Flow"
 !define APP_EXE       "RiditFlow.exe"
-!define APP_VERSION   "1.5.0"
-!define APP_VERSION4  "1.5.0.0"
+!define APP_VERSION   "1.5.1"
+!define APP_VERSION4  "1.5.1.0"
 !define PUBLISHER     "Ridit Khichar"
 !define UNINST_EXE    "Uninstall.exe"
 !define UNINST_KEY    "Software\Microsoft\Windows\CurrentVersion\Uninstall\RiditFlow"

@@ -164,8 +164,9 @@ const (
 )
 
 var (
-	busy            atomic.Bool
-	recApp, recSite string // app (and website, for browsers) in front when recording started
+	busy    atomic.Bool
+	recApp  string        // app in front when recording started
+	recSite <-chan string // website in that browser tab, found while you talk
 )
 
 func worker() {
@@ -211,7 +212,15 @@ func worker() {
 		}
 		busy.Store(true)
 		setPill(pillFixing)
-		go process(pcm, recApp, recSite)
+		app, siteCh := recApp, recSite
+		go func() {
+			site := ""
+			select {
+			case site = <-siteCh:
+			case <-time.After(2 * time.Second):
+			}
+			process(pcm, app, site)
+		}()
 	}
 
 	for e := range events {

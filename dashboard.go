@@ -25,7 +25,7 @@ import (
 //go:embed dashboard.html
 var dashboardHTML string
 
-const appVersion = "1.5.0"
+const appVersion = "1.5.1"
 
 var (
 	dwmapi                 = windows.NewLazySystemDLL("dwmapi.dll")

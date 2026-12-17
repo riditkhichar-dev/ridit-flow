@@ -12,7 +12,7 @@
       "0409": {
         "identity": {
           "name": "RiditFlow",
-          "version": "1.5.0.0"
+          "version": "1.5.1.0"
         },
         "description": "Ridit Flow dictation",
         "minimum-os": "win10",
@@ -36,22 +36,22 @@
     "#1": {
       "0000": {
         "fixed": {
-          "file_version": "1.5.0.0",
-          "product_version": "1.5.0.0"
+          "file_version": "1.5.1.0",
+          "product_version": "1.5.1.0"
         },
         "info": {
           "0409": {
             "Comments": "",
             "CompanyName": "Ridit Khichar",
             "FileDescription": "Ridit Flow - push-to-talk dictation",
-            "FileVersion": "1.5.0",
+            "FileVersion": "1.5.1",
             "InternalName": "RiditFlow",
             "LegalCopyright": "Copyright (c) 2026 Ridit Khichar",
             "LegalTrademarks": "",
             "OriginalFilename": "RiditFlow.exe",
             "PrivateBuild": "",
             "ProductName": "Ridit Flow",
-            "ProductVersion": "1.5.0",
+            "ProductVersion": "1.5.1",
             "SpecialBuild": ""
           }
         }
